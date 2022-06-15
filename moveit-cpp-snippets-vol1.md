@@ -1,8 +1,6 @@
-# MoveIt -- ROS1 C++ snippets
+# headers and Setup
 
-Feel free to go deeper into the details of code, and to combine the snippets. Each snippet incude a particular feature, which can be joined with the other ones in order to create the entire application. 
-
-## But first, headers!
+## Basic
 
 The most simple set of headers: 
 
@@ -11,13 +9,23 @@ The most simple set of headers:
 #include <moveit/move_group_interface/move_group_interface.h>
 #include <moveit/planning_scene_interface/planning_scene_interface.h>
 #include <ros/ros.h>
+```
 
+## Init the node with AsyncSpin
+
+It is mandatory in order to call the methods for the robo movement. 
+
+```c++
 // run the node as AsyncSpinner
 // ros::init( ... )
 // ros::AsyncSpinner spinner( n_threads );
 ```
 
 **Remember to use AsyncSpin!** 
+
+# MoveIt -- ROS1 C++ snippets
+
+Feel free to go deeper into the details of code, and to combine the snippets. Each snippet incude a particular feature, which can be joined with the other ones in order to create the entire application. 
 
 ## Just move that!
 
@@ -82,6 +90,41 @@ bool success = (
 move_group_interface.execute(my_plan); // blocking
 ```
 
+## Movement Constraints
+
+Adding constraints to the robot movement is quite straightforward: just fill in the message [`moveit_msgs/Constraints`](http://docs.ros.org/en/api/moveit_msgs/html/msg/Constraints.html) with the constraints you want for the motion, then set the constraints in the proper set with `.push_back( constraint_instance )` and confirm with `move_group_interface.setPathConstraints( constraints_msg )`.
+
+Here's a simple example: 
+
+```cpp
+// STEP 1 -- set the constraints as single messages
+moveit_msgs::OrientationConstraint ocm;
+ocm.link_name = "panda_link7";
+ocm.header.frame_id = "panda_link0";
+ocm.orientation.w = 1.0;
+ocm.absolute_x_axis_tolerance = 0.1;
+ocm.absolute_y_axis_tolerance = 0.1;
+ocm.absolute_z_axis_tolerance = 0.1;
+ocm.weight = 1.0;
+
+// STEP 2 -- create the set of constraints
+moveit_msgs::Constraints test_constraints;
+test_constraints.orientation_constraints.push_back(ocm);
+
+// STEP 3 -- make them effective
+move_group_interface.setPathConstraints(test_constraints);
+```
+
+Here are the links to the messages:
+
+- The main message: [moveit_msgs/Constraints.msg](moveit_msgs/Constraints.msg)
+- [moveit_msgs/JointConstraint.msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/JointConstraint.html)
+- [moveit_msgs/PositionConstraint.msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/PositionConstraint.html)
+- [moveit_msgs/OrientationConstraint.msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/OrientationConstraint.html)
+- [moveit_msgs/VisibilityConstraint.msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/VisibilityConstraint.html)
+
+Every time you need a particular constraint, the method is always the same: just scroll the list above, and select the constraints you want. 
+
 ## [Easy](https://www.youtube.com/watch?v=LmToQ1-t98o) queries
 
 ```cpp
@@ -107,3 +150,4 @@ std::copy(move_group_interface.getJointModelGroupNames().begin(),
 - [`moveit::planning_interface::MoveGroupInterface::setJointValueTarget`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a71e3819bd31711dcb81c18305ca9a521)
 -[`moveit::planning_interface::MoveGroupInterface`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html)
 - for non-blocking `move()`, see [`asyncExecute`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a07227c4302a2a4d423ba413bde4deab7)
+- list of messages in the [moveit_msgs](http://wiki.ros.org/moveit_msgs) package, in particular [moveit_msgs/Constraints msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/Constraints.html)
