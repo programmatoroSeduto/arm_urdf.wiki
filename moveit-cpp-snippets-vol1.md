@@ -99,7 +99,7 @@ move_group_interface.execute(my_plan); // blocking
 
 ### planning in the joint space (second method)
 
-This method explicitly involves the Inverse Kinematin in order to plan the path. 
+This method explicitly involves the Inverse Kinematin in order to plan the path. It's preferrable when you want to override any unknown MoveIt settings in the system you're using for your project, i.e. when you don't know which default planning is set. 
 
 ```cpp
 // STEP 1 -- set the starting pose of the tip
