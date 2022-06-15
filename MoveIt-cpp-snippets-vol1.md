@@ -1,0 +1,109 @@
+# MoveIt -- ROS1 C++ snippets
+
+Feel free to go deeper into the details of code, and to combine the snippets. Each snippet incude a particular feature, which can be joined with the other ones in order to create the entire application. 
+
+## But first, headers!
+
+The most simple set of headers: 
+
+```c++
+// imports
+#include <moveit/move_group_interface/move_group_interface.h>
+#include <moveit/planning_scene_interface/planning_scene_interface.h>
+#include <ros/ros.h>
+
+// run the node as AsyncSpinner
+// ros::init( ... )
+// ros::AsyncSpinner spinner( n_threads );
+```
+
+**Remember to use AsyncSpin!** 
+
+## Just move that!
+
+Notice that `.move()` and `.execute(my_plan)` are blocking calls, and the snippets here don't allow to fix a sequence of movements, hence you should manually create a loop for reaching a sequnce of poses. 
+
+Also notice that the MoveIt code is often executed by a specific module, hence a blocking call is accettable in many cases, without loosing parallelism between planning and movement. In particular, if you want to have a non-blocking interface, a good idea could be to create a service in another node, and every time ask the state of the robot to it. 
+
+In case you really need non-blocking calls, consider to use [`asyncExecute`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a07227c4302a2a4d423ba413bde4deab7). 
+
+```c++
+// STEP 1 -- reference to the group to move
+//    (the model is loaded from the parameter server)
+static const std::string PLANNING_GROUP = "panda_arm";
+moveit::planning_interface::MoveGroupInterface move_group_interface(PLANNING_GROUP);
+// STEP 2 -- declare the final pose of the end effector
+geometry_msgs::Pose target_pose1;
+target_pose1.orientation.w = 1.0;
+target_pose1.position.x = 0.28;
+target_pose1.position.y = -0.2;
+target_pose1.position.z = 0.5;
+move_group_interface.setPoseTarget(target_pose1);
+
+// AND FINALLY, MOVE!
+move_group_interface.move(); // blocking
+```
+
+## MoveIt with explicit planning
+
+```cpp
+// STEP 1 -- ...
+// STEP 2 -- ...
+// STEP 3 -- planning
+moveit::planning_interface::MoveGroupInterface::Plan my_plan;
+bool success = (
+    move_group_interface.plan(my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+
+// AND FINALLY, MOVE!
+move_group_interface.execute(my_plan); // blocking
+```
+
+## Planning in the Joint Space
+
+This piece of code allows to move the group in the neighborhood of the current configuration:
+
+```cpp
+// STEP 1 -- ...
+// STEP 2a -- current cofiguration and next configuration
+moveit::core::RobotStatePtr current_state = move_group_interface.getCurrentState();
+std::vector<double> joint_group_positions;
+current_state->copyJointGroupPositions(joint_model_group, joint_group_positions);
+// STEP 2b -- set the next configuration
+//    joint_group_positions[0] = ...
+move_group_interface.setJointValueTarget(joint_group_positions);
+// STEP 3 -- set movement constraints
+move_group_interface.setMaxVelocityScalingFactor(0.05);
+move_group_interface.setMaxAccelerationScalingFactor(0.05);
+
+// AND FINALLY MOVE THAT!
+moveit::planning_interface::MoveGroupInterface::Plan my_plan;
+bool success = (
+   move_group_interface.plan(my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+move_group_interface.execute(my_plan); // blocking
+```
+
+## [Easy](https://www.youtube.com/watch?v=LmToQ1-t98o) queries
+
+```cpp
+// current planning frame
+ROS_INFO("Planning frame: %s", move_group_interface.getPlanningFrame().c_str());
+
+// name of the end effector
+ROS_INFO("End effector link: %s", move_group_interface.getEndEffectorLink().c_str());
+
+// list of all defined groups
+ROS_INFO("Available Planning Groups:");
+std::copy(move_group_interface.getJointModelGroupNames().begin(),
+  move_group_interface.getJointModelGroupNames().end(), 
+  std::ostream_iterator<std::string>(std::cout, ", "));
+```
+
+# Useful Links
+
+- C++ reference for the class [`ros::AsyncSpinner`](http://docs.ros.org/en/noetic/api/roscpp/html/classros_1_1AsyncSpinner.html)
+- Official (awful) documentation about [MoveIt for ROS1](https://ros-planning.github.io/moveit_tutorials/)
+- An example of MoveIt cpp implementation: [source code](https://github.com/ros-planning/moveit_tutorials/blob/master/doc/move_group_interface/src/move_group_interface_tutorial.cpp)
+- Planning [error codes](http://docs.ros.org/en/jade/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveItErrorCode.html)
+- [`moveit::planning_interface::MoveGroupInterface::setJointValueTarget`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a71e3819bd31711dcb81c18305ca9a521)
+-[`moveit::planning_interface::MoveGroupInterface`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html)
+- for non-blocking `move()`, see [`asyncExecute`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a07227c4302a2a4d423ba413bde4deab7)
