@@ -54,11 +54,17 @@ move_group_interface.move(); // blocking
 
 ## MoveIt with explicit planning
 
+This snippet doesn't specify in which space the planner has to work. If you want specifically cartesian planning or joint space planning, go to the other snippets. 
+
 ```cpp
 // STEP 1 -- ...
 // STEP 2 -- ...
 // STEP 3 -- planning
 moveit::planning_interface::MoveGroupInterface::Plan my_plan;
+//    you can set a timeout for the planning using .setPlanningTime
+//    default is 5
+move_group_interface.setPlanningTime(10.0);
+// plan
 bool success = (
     move_group_interface.plan(my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 
@@ -66,7 +72,7 @@ bool success = (
 move_group_interface.execute(my_plan); // blocking
 ```
 
-## Planning in the Joint Space
+## Planning in the Joint Space (first way)
 
 This piece of code allows to move the group in the neighborhood of the current configuration:
 
@@ -83,11 +89,52 @@ move_group_interface.setJointValueTarget(joint_group_positions);
 move_group_interface.setMaxVelocityScalingFactor(0.05);
 move_group_interface.setMaxAccelerationScalingFactor(0.05);
 
-// AND FINALLY MOVE THAT!
+// AND FINALLY MOVE THAT! 
+//    (here you can use move() as well)
 moveit::planning_interface::MoveGroupInterface::Plan my_plan;
 bool success = (
    move_group_interface.plan(my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 move_group_interface.execute(my_plan); // blocking
+```
+
+### planning in the joint space (second method)
+
+This method explicitly involves the Inverse Kinematin in order to plan the path. 
+
+```cpp
+// STEP 1 -- set the starting pose of the tip
+geometry_msgs::Pose start_pose;
+start_pose.orientation.w = 1.0;
+start_pose.position.x = 0.55;
+start_pose.position.y = -0.05;
+start_pose.position.z = 0.8;
+
+// STEP 2 -- set the target pose
+geometry_msgs::Pose target_pose;
+//    ... setup the target pose ...
+
+// STEP 3a -- setup the IK
+const moveit::core::JointModelGroup* joint_model_group =
+      move_group_interface.getCurrentState()->getJointModelGroup(PLANNING_GROUP);
+moveit::core::RobotStatePtr current_joint_state = 
+      *move_group_interface.getCurrentState();
+moveit::core::RobotState start_state( current_joint_state );
+
+// STEP 3b -- start pose and target pose
+start_state.setFromIK( joint_model_group, start_pose );
+move_group_interface.setStartState( start_state ); // the IK is passed to the interface here
+move_group_interface.setPoseTarget( target_pose );
+
+// STEP 4 -- explicit planning
+//    (but I think that even the implicit planning + movement
+//    should work well here)
+move_group_interface.setPlanningTime(10.0); // suggested, not mandatory
+success = 
+    (move_group_interface.plan(my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+ROS_INFO("plan %s", success ? "" : "FAILED");
+
+// AND FINALLY MOVE THAT!
+move_group_interface.execute(my_plan);
 ```
 
 ## Movement Constraints
@@ -146,6 +193,7 @@ std::copy(move_group_interface.getJointModelGroupNames().begin(),
 - C++ reference for the class [`ros::AsyncSpinner`](http://docs.ros.org/en/noetic/api/roscpp/html/classros_1_1AsyncSpinner.html)
 - Official (awful) documentation about [MoveIt for ROS1](https://ros-planning.github.io/moveit_tutorials/)
 - An example of MoveIt cpp implementation: [source code](https://github.com/ros-planning/moveit_tutorials/blob/master/doc/move_group_interface/src/move_group_interface_tutorial.cpp)
+    - [here](https://github.com/ros-planning/moveit_tutorials) the main page of moveit_tutorials on GitHub
 - Planning [error codes](http://docs.ros.org/en/jade/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveItErrorCode.html)
 - [`moveit::planning_interface::MoveGroupInterface::setJointValueTarget`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a71e3819bd31711dcb81c18305ca9a521)
 -[`moveit::planning_interface::MoveGroupInterface`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html)
