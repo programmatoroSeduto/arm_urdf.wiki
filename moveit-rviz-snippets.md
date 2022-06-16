@@ -30,7 +30,7 @@ visual_tools.deleteAllMarkers();
 visual_tools.loadRemoteControl();
 ```
 
-## Send Messages to RViz
+## User Prompt to RViz
 
 The class `moveit_visual_tools::MoveItVisualTools` has a method `.prompt( "msg" )` useful to communicate with the user using text. 
 
@@ -43,17 +43,44 @@ The method is blocking: it waits for any input from the user.
 
 ## Managing markers
 
+Every time you want to create a visualization in RViz, the procedure is always the same:
+
+1. (optional) delete all the previously defined markers, clean the visual
+2. ... add everything you want
+3. *trigger* the markers, i.e. send every marker to RViz displaying them
+4. (optional) *prompt* the user
+
+Notice that the *trigger* simply adds the new visuals to the scene, and nothing more. Previously defined markers are left unchanged. 
+
 ```cpp
 // first, is it the case to remove previously set markers?
+//    use this when passing from one visual to another one 
+//    IT DELETES EVERY MARKER IN THE SCENE!
 visual_tools.deleteAllMarkers();
 
 // add your markers ...
 
 // send the markers ("spawn")
 visual_tools.trigger();
+
+// optional: wait user input
+visual_tools.prompt()
 ```
 
-## Add a simple text
+## Labeling axes
+
+```cpp
+// geometry_msgs::Pose target_pose;
+
+visual_tools.publishAxisLabeled(target_pose, "labeled point");
+
+// remember to trigger any update!
+visual_tools.trigger( );
+```
+
+## Add a simple floating text
+
+This text is visualized on the top of the RViz inner visual of the robot. 
 
 ```cpp
 // namespace rvt = rviz_visual_tools;
@@ -70,6 +97,8 @@ visual_tools.trigger();
 ```
 
 ## Visualize a planned trajectory
+
+Here the plan only is used. Perform this action after the planning. The method here works also with joint space planning. For cartesian paths, see below. 
 
 ```cpp
 // moveit_visual_tools::MoveItVisualTools visual_tools;
@@ -94,6 +123,24 @@ visual_tools.publishTrajectoryLine(my_plan.trajectory_, joint_model_group);
 // publish the new markers
 visual_tools.trigger();
 ```
+
+### Visualizing cartesian paths
+
+```cpp
+// namespace rvt = rviz_visual_tools;
+// moveit_visual_tools::MoveItVisualTools visual_tools;
+// std::vector<geometry_msgs::Pose> waypoints;
+// moveit_msgs::RobotTrajectory trajectory;
+
+// visualize the path 
+visual_tools.publishPath(waypoints, rvt::LIME_GREEN, rvt::SMALL);
+
+// optional: label every waypoint
+for (std::size_t i = 0; i < waypoints.size(); ++i)
+    visual_tools.publishAxisLabeled(waypoints[i], "pt" + std::to_string(i), rvt::SMALL);
+```
+
+## 
 
 # Useful links
 
