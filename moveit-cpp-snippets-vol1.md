@@ -48,7 +48,7 @@ target_pose1.position.y = -0.2;
 target_pose1.position.z = 0.5;
 move_group_interface.setPoseTarget(target_pose1);
 
-// AND FINALLY, MOVE!
+// AND FINALLY MOVE THAT!
 move_group_interface.move(); // blocking
 ```
 
@@ -68,7 +68,7 @@ move_group_interface.setPlanningTime(10.0);
 bool success = (
     move_group_interface.plan(my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 
-// AND FINALLY, MOVE!
+// AND FINALLY MOVE THAT!
 move_group_interface.execute(my_plan); // blocking
 ```
 
@@ -89,7 +89,7 @@ move_group_interface.setJointValueTarget(joint_group_positions);
 move_group_interface.setMaxVelocityScalingFactor(0.05);
 move_group_interface.setMaxAccelerationScalingFactor(0.05);
 
-// AND FINALLY MOVE THAT! 
+// AND FINALLY MOVE THAT!
 //    (here you can use move() as well)
 moveit::planning_interface::MoveGroupInterface::Plan my_plan;
 bool success = (
