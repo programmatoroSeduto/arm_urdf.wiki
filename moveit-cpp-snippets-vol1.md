@@ -52,7 +52,7 @@ move_group_interface.setPoseTarget(target_pose1);
 move_group_interface.move(); // blocking
 ```
 
-## MoveIt with explicit planning
+## Single Waypoint Path -- MoveIt with explicit planning
 
 This snippet doesn't specify in which space the planner has to work. If you want specifically cartesian planning or joint space planning, go to the other snippets. 
 
@@ -72,7 +72,7 @@ bool success = (
 move_group_interface.execute(my_plan); // blocking
 ```
 
-## Planning in the Joint Space (first way)
+## Single Waypoint Path -- Planning in the Joint Space (first way)
 
 This piece of code allows to move the group in the neighborhood of the current configuration:
 
@@ -135,6 +135,35 @@ ROS_INFO("plan %s", success ? "" : "FAILED");
 
 // AND FINALLY MOVE THAT!
 move_group_interface.execute(my_plan);
+```
+
+## Multiple Waypoints Path -- Motion using Cartesian Paths
+
+The cartesian path allows to move the robot across many waypoints. Each waypoint is a *pose* message; to express a path, build a `std::vector<geometry_msgs::Pose>` and `.push_back()` each intermediate waypoint. 
+
+```cpp
+// STEP 1 -- waypoints
+std::vector<geometry_msgs::Pose> waypoints;
+
+// good practise: always specify the starting pose
+geometry_msgs::Pose w0;
+// ... .x .y .z
+waypoints.push_back( w0 );
+
+// then specify each other waypoint
+geometry_msgs::Pose w1;
+// ... .x .y .z
+waypoints.push_back( w1 );
+
+// STEP 2 -- plan the trajectory
+moveit_msgs::RobotTrajectory trajectory;
+const double jump_threshold = 0.0;
+const double eef_step = 0.01;
+double fraction = move_group_interface.computeCartesianPath(
+    waypoints, eef_step, jump_threshold, trajectory); // trajectory out by reference
+
+// AND FINALLY MOVE THAT!
+move_group_interface.execute(trajectory);
 ```
 
 ## Movement Constraints
