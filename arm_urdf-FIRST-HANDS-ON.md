@@ -53,5 +53,6 @@ This is a simple example to understad how setup assistant works. In particular, 
     - name: `arm_group`
     - kinematic solver: *the first one in the dropdown*
     - group default planner: `RRT`
+    - click on *add kinematic chain* -> base link: `root_link`; Tip link: `arm_link_04` -> Save
 
 8. 
