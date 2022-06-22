@@ -63,3 +63,13 @@ This is a simple example to understad how setup assistant works. In particular, 
 10. (*not strictly needed*) click on simulation -> here you can see the URDF generated model
 11. click on author information -> insert your data (also fake f you're not interested in a professional project)
 12. click on configuration files -> for me, the path `/root/ros_moveit_ws/src/arm_urdf/arm_urdf_moveit` is good -> click on generate package -> *the editor complains that no end effect has been defined, and that there are no virtual joints*; just skip them by pressing OK. **Configuration Package generated Successfully**: you can exit the setup assistant. 
+
+**Remember to compile the package!** Simply use `catkin_make --only-pkg-with-deps <target_package>`. See [this Post](https://answers.ros.org/question/54178/how-to-build-just-one-package-using-catkin_make/). 
+
+## Try the model
+
+Just to make sure that it appears (and "works") as expected, the setup assistant generates a particular launch file allowing to try out the model in RViz:
+
+```bash
+roslaunch arm_urdf_moveit demo.launch
+```
