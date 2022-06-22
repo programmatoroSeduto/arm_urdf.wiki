@@ -1,6 +1,3 @@
-![joint_URDF](https://user-images.githubusercontent.com/49157912/175070093-285be5be-72ee-4acd-ac79-921ffb7b5ccc.png)
-![link_URDF](https://user-images.githubusercontent.com/49157912/175070102-cd2223a9-0e0d-46ca-9328-b3c55caf1e5f.png)
-
 # RLAB — creare e eseguire modelli URDF — con troubleshooting minimo
 
 Link Aulaweb:
