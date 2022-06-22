@@ -18,7 +18,10 @@ This is a simple example to understad how setup assistant works. In particular, 
 - I used the XACRO model within this repository (include `urdf/main.xacro`)
 - no collision checking
 - no virtual joints
-- 
+- only one pose, the starting one
+- no specification for the end effector
+- no passive joints
+- no 3D perception sensors
 
 1. open up the `moveit_setup_assistant`
     
@@ -55,4 +58,8 @@ This is a simple example to understad how setup assistant works. In particular, 
     - group default planner: `RRT`
     - click on *add kinematic chain* -> base link: `root_link`; Tip link: `arm_link_04` -> Save
 
-8. 
+8. robot pose -> add pose -> pose name "init_pose" -> click on save
+9. controllers -> add controller -> controller name: "arm_controller" -> type: "effort controller/joint trajectory controller" -> click on add planning group joints -> select "arm_group" (the only one defined for this robot) -> click on save -> click on the button with the longest ever name (on top of the window)
+10. (*not strictly needed*) click on simulation -> here you can see the URDF generated model
+11. click on author information -> insert your data (also fake f you're not interested in a professional project)
+12. click on configuration files -> for me, the path `/root/ros_moveit_ws/src/arm_urdf/arm_urdf_moveit` is good -> click on generate package -> *the editor complains that no end effect has been defined, and that there are no virtual joints*; just skip them by pressing OK. **Configuration Package generated Successfully**: you can exit the setup assistant. 
