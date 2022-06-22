@@ -1,3 +1,7 @@
+# WARNING!
+
+Very first version of the document, not yet reviewed. Please use carefully this document, since it contains some mistakes or vaguenesses. 
+
 # RLAB — creare e eseguire modelli URDF — con troubleshooting minimo
 
 Link Aulaweb:
