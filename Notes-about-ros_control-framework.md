@@ -1,3 +1,5 @@
+[original notes](https://www.notion.so/RLAB-ROS-control-Framework-4c2449d02e6448498757b31671f99bb5)
+
 # ROS control Framework
 
 Some general notes about the ros_control framework. 
