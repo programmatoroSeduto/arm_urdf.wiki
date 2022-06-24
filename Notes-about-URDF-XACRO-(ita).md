@@ -2,6 +2,8 @@
 
 Very first version of the document, not yet reviewed. It could contain mistakes or inaccuracies. 
 
+[original on Notion](https://www.notion.so/RLAB-creare-e-eseguire-modelli-URDF-con-troubleshooting-minimo-a55343567d0f46c2a139ce1488206a94)
+
 # RLAB — creare e eseguire modelli URDF — con troubleshooting minimo
 
 Link Aulaweb:
