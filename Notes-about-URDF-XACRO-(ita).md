@@ -1,4 +1,4 @@
-# WARNING!
+# ⚠️ WARNING! ⚠️ 
 
 Very first version of the document, not yet reviewed. It could contain mistakes or inaccuracies. 
 
