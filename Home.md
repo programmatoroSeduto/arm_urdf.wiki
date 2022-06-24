@@ -12,3 +12,4 @@ Welcome to the arm_urdf wiki!
 - for non-blocking `move()`, see [`asyncExecute`](http://docs.ros.org/en/lunar/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html#a07227c4302a2a4d423ba413bde4deab7)
 - list of messages in the [moveit_msgs](http://wiki.ros.org/moveit_msgs) package, in particular [moveit_msgs/Constraints msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/Constraints.html)
 - a quite good [ROS1 tutorial](https://industrial-training-master.readthedocs.io/en/melodic/_source/setup/PC-Setup---ROS.html) which has also a part of MoveIt, among other things.
+- another good [tutorial](https://sir.upc.edu/projects/rostutorials/index.html) about the ROS framework
