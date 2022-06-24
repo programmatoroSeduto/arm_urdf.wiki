@@ -1,7 +1,3 @@
-# RLAB - ROS control Framework
-
----
-
 # ROS control Framework
 
 Some general notes about the ros_control framework. 
