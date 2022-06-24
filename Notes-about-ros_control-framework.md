@@ -30,7 +30,9 @@ The framework is implemented in real time, because of the nature of the problem.
 
 ## 📚 How it works — high level
 
-## IO model
+Here are some bullets describing the structure of the control layer controlling one joint. The same idea is applied to every type of joint you want. 
+
+### IO model
 
 Inputs:
 
@@ -42,7 +44,7 @@ Generation of the control signal:
 - ros_control implements a loop control system for the joints, typically based on effort control
 - usually it is a PID controller
 
-## System Structure — the ros_control pipeline
+### System Structure — the ros_control pipeline
 
 In a nutshell, the framework controls each joint with a simple pipeline:
 
