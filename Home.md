@@ -13,5 +13,6 @@ Welcome to the arm_urdf wiki!
 - list of messages in the [moveit_msgs](http://wiki.ros.org/moveit_msgs) package, in particular [moveit_msgs/Constraints msg](http://docs.ros.org/en/api/moveit_msgs/html/msg/Constraints.html)
 - a quite good [ROS1 tutorial](https://industrial-training-master.readthedocs.io/en/melodic/_source/setup/PC-Setup---ROS.html) which has also a part of MoveIt, among other things.
     - see also [this beautiful repository](https://github.com/ros-industrial/industrial_training/) about ROS applied in industrial context, and in particular [the ROS2 foxy tutorial](https://industrial-training-master.readthedocs.io/en/foxy/) which is a excellent starting point for learning the ROS2 framework
+    - [here](https://rosindustrial.org) is the main page of the project
 
 - another good [tutorial](https://sir.upc.edu/projects/rostutorials/index.html) about the ROS framework
