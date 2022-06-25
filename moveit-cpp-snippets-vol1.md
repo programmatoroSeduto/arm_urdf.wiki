@@ -5,10 +5,24 @@
 The most simple set of headers: 
 
 ```c++
-// imports
+#include <ros/ros.h>
+
 #include <moveit/move_group_interface/move_group_interface.h>
 #include <moveit/planning_scene_interface/planning_scene_interface.h>
+```
+
+a more comprehensive set of headers, see also RViz visualization tools:
+
+```c++
 #include <ros/ros.h>
+
+#include <moveit/move_group_interface/move_group_interface.h>
+#include <moveit/planning_scene_interface/planning_scene_interface.h>
+#include <moveit_visual_tools/moveit_visual_tools.h>
+#include <moveit_msgs/DisplayRobotState.h>
+#include <moveit_msgs/DisplayTrajectory.h>
+#include <moveit_msgs/AttachedCollisionObject.h>
+#include <moveit_msgs/CollisionObject.h>
 ```
 
 ## Init the node with AsyncSpin
@@ -22,6 +36,125 @@ It is mandatory in order to call the methods for the robo movement.
 ```
 
 **Remember to use AsyncSpin!** 
+
+## A MoveIt OOP pattern for ROS1
+
+☝️ remember to replace `???` with a name suitable for your implementation!
+
+Feel free to structure the workflow of the node using this first model, ready to be tailored to the desired functionalities. 
+
+```c++
+
+#include "ros/ros.h"
+#include <signal.h>
+#include <string>
+
+#define NODE_NAME ???
+
+#include <moveit/move_group_interface/move_group_interface.h>
+#include <moveit/planning_scene_interface/planning_scene_interface.h>
+#include <moveit_visual_tools/moveit_visual_tools.h>
+#include <moveit_msgs/DisplayRobotState.h>
+#include <moveit_msgs/DisplayTrajectory.h>
+#include <moveit_msgs/AttachedCollisionObject.h>
+#include <moveit_msgs/CollisionObject.h>
+
+#define LOGSQUARE( str )  "[" << str << "] "
+#define OUTLABEL          LOGSQUARE( NODE_NAME )
+#define TLOG( msg )       ROS_INFO_STREAM( OUTLABEL << msg )
+#define TWARN( msg )      ROS_WARN_STREAM( OUTLABEL << "WARNING: " << msg )
+#define TERR( msg )       ROS_WARN_STREAM( OUTLABEL << "ERROR: " << msg )
+
+
+class ???
+{
+public:
+	
+	???( std::string group_name ) : 
+		planning_group( group_name )
+	{
+		// init MoveIt groups
+		static const std::string PLANNING_GROUP = "panda_arm";
+		mgi = move_group_interface(PLANNING_GROUP);
+		
+		// MoveIt settings
+		mgi.setPlanningTime(10.0);
+		// ...
+	}
+	
+	void spin( int n_loops_per_sec = 1 )
+	{
+		// TODO main functionality (even a simple spin)
+		
+		/*
+		ros::spin( )
+		*/
+		
+		/*
+		ros::Rate freq( n_loops_per_sec );
+		while( ros::ok( ) )
+		{
+			// ... do whatever you want
+			
+			// spin and wait
+			ros::spin_once( );
+			freq.sleep( );
+		}
+		*/
+	}
+	
+	// other ModeIt specific functionalities
+	// ...
+	
+	// ...
+	
+private:
+	
+	// ROS node handle
+    ros::NodeHandle nh;
+	
+	// moveIt group name
+	std::string planning_group;
+	
+	// planning interface
+	moveit::planning_interface::MoveGroupInterface mgi;
+	
+	// previously generated plan
+	moveit::planning_interface::MoveGroupInterface::Plan plan;
+	
+	// ...
+}
+
+
+void shut_msg( )
+{
+	TLOG( "stopping... " );
+	ros::shutdown( );
+}
+
+
+int main( int argc, char* argv[] )
+{
+	ros::init( argc, argv, NODE_NAME, ros::init_options::NoSigintHandler );
+	signal( SIGINT, shut_msg );
+	ros::NodeHandle nh;
+	
+	// required by moveIt: run the node as AsyncSpinner
+	ros::AsyncSpinner spinner(1);
+	spinner.start( );
+	
+	TLOG( "starting ... " );
+	
+	// TODO define here services and topics ...
+	
+	TLOG( "ready" );
+	
+	// TODO the functionality of the node ... 
+	( ???( ) ).spin( );
+	
+	return 0;
+}
+```
 
 # MoveIt -- ROS1 C++ snippets
 
