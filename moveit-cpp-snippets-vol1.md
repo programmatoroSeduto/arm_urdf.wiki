@@ -160,6 +160,28 @@ int main( int argc, char* argv[] )
 
 Feel free to go deeper into the details of code, and to combine the snippets. Each snippet incude a particular feature, which can be joined with the other ones in order to create the entire application. 
 
+## Move Group Interface Settings
+
+📎 You can find many other options [here](http://docs.ros.org/en/noetic/api/moveit_ros_planning_interface/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html).
+
+Here are only the most common properties you maybe want to explicitly set for the move group interface. Inside the above mentioned page you can find also the getters, as well as many other useful options. 
+
+```c++
+static const std::string PLANNING_GROUP = "your_planning_group";
+moveit::planning_interface::MoveGroupInterface group(PLANNING_GROUP);
+
+// also the "get" are available for these methods
+group.setEndEffectorLink("end_effector_link");
+group.setPoseReferenceFrame("base_link");
+group.setPlannerId("RRTstar");
+group.setNumPlanningAttempts(10);
+group.setPlanningTime(10.0);
+group.allowReplanning(true);
+group.setGoalJointTolerance(0.0001);
+group.setGoalPositionTolerance(0.0001);
+group.setGoalOrientationTolerance(0.001);
+```
+
 ## Just move that!
 
 Notice that `.move()` and `.execute(my_plan)` are blocking calls, and the snippets here don't allow to fix a sequence of movements, hence you should manually create a loop for reaching a sequnce of poses. 
