@@ -207,6 +207,10 @@ move_group_interface.setPoseTarget(target_pose1);
 move_group_interface.move(); // blocking
 ```
 
+### Move to a preset pose
+
+very simple: just use `group.setNamedTarget("your_pose_name");` to set the target. 
+
 ## Single Waypoint Path -- MoveIt with explicit planning
 
 This snippet doesn't specify in which space the planner has to work. If you want specifically cartesian planning or joint space planning, go to the other snippets. 
