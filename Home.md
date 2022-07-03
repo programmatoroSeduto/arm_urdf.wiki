@@ -1,3 +1,5 @@
+![nav_comic](https://user-images.githubusercontent.com/49157912/177033784-d14b5540-15a5-4ca4-a528-6ef4e27370b1.png)
+
 Welcome to the arm_urdf wiki!
 
 # Useful Links
